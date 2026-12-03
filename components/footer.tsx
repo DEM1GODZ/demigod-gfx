@@ -2,9 +2,13 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, Zap } from "lucide-react"
 
-export function Footer() {
+interface FooterProps {
+  onContactOpen: () => void
+}
+
+export function Footer({ onContactOpen }: FooterProps) {
   const [time, setTime] = useState("")
   const [isHovered, setIsHovered] = useState(false)
   const [copyFeedback, setCopyFeedback] = useState("")
@@ -35,43 +39,47 @@ export function Footer() {
     }
   }
 
+  const handlePricingClick = () => {
+    window.dispatchEvent(new Event("openPricing"))
+  }
+
   return (
     <footer id="footer" className="relative">
       {/* Pricing CTA */}
       <motion.button
-        onClick={() => window.dispatchEvent(new CustomEvent("openPricing"))}
+        onClick={handlePricingClick}
         data-cursor-hover
-        className="relative block w-full overflow-hidden"
-        whileHover={{ scale: 1 }}
+        className="relative block overflow-hidden w-full"
+        whileHover={{ backgroundColor: "rgba(34, 197, 94, 0.15)" }}
       >
-        <div className="relative py-16 md:py-24 px-8 md:px-12 border-t border-white/10">
+        {/* Content */}
+        <div className="relative py-12 md:py-16 px-8 md:px-12 border-t border-white/10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <motion.h2
-              className="font-sans text-4xl md:text-6xl lg:text-7xl font-light tracking-tight text-center md:text-left"
-              whileHover={{ color: "#fafafa" }}
-              transition={{ duration: 0.3 }}
+              className="font-sans text-3xl md:text-4xl lg:text-5xl font-light tracking-tight text-center md:text-left"
             >
               View <span className="italic">Pricing</span>
             </motion.h2>
 
             <motion.div
-              whileHover={{ rotate: 45, scale: 1.1 }}
+              animate={{
+                scale: 1,
+              }}
+              whileHover={{ scale: 1.1 }}
               transition={{ duration: 0.3 }}
-              className="text-white"
             >
-              <svg className="w-12 h-12 md:w-16 md:h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+              <Zap className="w-8 h-8 md:w-10 md:h-10 text-white/80" />
             </motion.div>
           </div>
         </div>
       </motion.button>
 
       {/* Main CTA */}
-      <motion.a
-        href="mailto:demigod.business1@gmail.com"
+      <motion.button
+        type="button"
+        onClick={onContactOpen}
         data-cursor-hover
-        className="relative block overflow-hidden"
+        className="relative block w-full overflow-hidden text-left"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -107,7 +115,7 @@ export function Footer() {
             </motion.div>
           </div>
         </div>
-      </motion.a>
+      </motion.button>
 
       {/* Footer Info */}
       <div className="px-8 md:px-12 py-8 border-t border-white/10">

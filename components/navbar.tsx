@@ -13,12 +13,13 @@ interface NavbarProps {
   isGalleryOpen: boolean
   onGalleryClose: () => void
   onGalleryOpen: () => void
-  isPricingOpen: boolean
-  onPricingClose: () => void
-  onPricingOpen: () => void
+  isPricingOpen?: boolean
+  onPricingClose?: () => void
+  isContactOpen?: boolean
+  onContactClose?: () => void
 }
 
-export function Navbar({ isGalleryOpen, onGalleryClose, onGalleryOpen, isPricingOpen, onPricingClose, onPricingOpen }: NavbarProps) {
+export function Navbar({ isGalleryOpen, onGalleryClose, onGalleryOpen, isPricingOpen, onPricingClose, isContactOpen, onContactClose }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
@@ -35,8 +36,11 @@ export function Navbar({ isGalleryOpen, onGalleryClose, onGalleryOpen, isPricing
     if (isGalleryOpen) {
       onGalleryClose()
     }
-    if (isPricingOpen) {
+    if (isPricingOpen && onPricingClose) {
       onPricingClose()
+    }
+    if (isContactOpen && onContactClose) {
+      onContactClose()
     }
     setTimeout(() => {
       const element = document.querySelector(href)
@@ -47,9 +51,17 @@ export function Navbar({ isGalleryOpen, onGalleryClose, onGalleryOpen, isPricing
   }
 
   const handleNavClick = (label: string) => {
+    setIsMenuOpen(false)
+    if (isPricingOpen && onPricingClose) {
+      onPricingClose()
+    }
+    if (isContactOpen && onContactClose) {
+      onContactClose()
+    }
     if (label === "Works") {
-      setIsMenuOpen(false)
-      onGalleryOpen()
+      setTimeout(() => {
+        onGalleryOpen()
+      }, 300)
     } else if (label === "Contact") {
       scrollToSection("#footer")
     } else {
@@ -63,8 +75,11 @@ export function Navbar({ isGalleryOpen, onGalleryClose, onGalleryOpen, isPricing
     if (isGalleryOpen) {
       onGalleryClose()
     }
-    if (isPricingOpen) {
+    if (isPricingOpen && onPricingClose) {
       onPricingClose()
+    }
+    if (isContactOpen && onContactClose) {
+      onContactClose()
     }
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: "smooth" })
