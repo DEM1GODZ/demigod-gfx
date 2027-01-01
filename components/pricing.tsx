@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { Check, ChevronLeft, Copy, Mail, X } from "lucide-react"
 import { SentientSphere } from "./sentient-sphere"
+import { CustomOffer } from "./custom-offer"
 
 interface PricingProps {
   isOpen: boolean
@@ -123,6 +124,8 @@ export function Pricing({ isOpen, onClose }: PricingProps) {
                 </motion.article>
               ))}
             </div>
+
+            <CustomOffer />
           </div>
 
           <AnimatePresence>
