@@ -14,10 +14,54 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 })
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000")
+
+const siteTitle = "Demigod_GFX | Graphic Design Commissions"
+const siteDescription =
+  "Custom PFPs, wallpapers, thumbnails and posters. Original designs made to order — commissions start at 80 R$ or 1 Basic Nitro."
+
 export const metadata: Metadata = {
-  title: "Demigod_GFX | Portfolio",
-  description: "Professional graphic designer. Commissions start at 80 R$ or 1 Basic Nitro only.",
-    generator: 'v0.app'
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  applicationName: "Demigod_GFX",
+  authors: [{ name: "Demigod_GFX", url: "https://www.pinterest.com/demigod_gfx/" }],
+  keywords: [
+    "graphic design",
+    "commission",
+    "PFP design",
+    "Discord profile picture",
+    "wallpaper design",
+    "YouTube thumbnail",
+    "poster design",
+    "demigod_gfx",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Demigod_GFX",
+    title: siteTitle,
+    description: siteDescription,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    creator: "@demigod_gfx",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  generator: "v0.app",
 }
 
 export const viewport: Viewport = {

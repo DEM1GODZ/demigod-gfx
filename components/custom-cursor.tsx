@@ -7,11 +7,15 @@ export function CustomCursor() {
   const [position, setPosition] = useState({ x: 0, y: 0 })
   const [isHovering, setIsHovering] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [isEnabled, setIsEnabled] = useState(false)
 
   useEffect(() => {
-    if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+    // Phones and tablets have no cursor to replace, and the extra fixed layers cost compositing work there.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       return
     }
+
+    setIsEnabled(true)
 
     const handleMouseMove = (e: MouseEvent) => {
       setPosition({ x: e.clientX, y: e.clientY })
@@ -49,6 +53,8 @@ export function CustomCursor() {
       document.removeEventListener("mouseout", handleHoverEnd)
     }
   }, [])
+
+  if (!isEnabled) return null
 
   return (
     <>
