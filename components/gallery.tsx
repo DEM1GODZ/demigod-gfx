@@ -141,6 +141,7 @@ export function Gallery({ isOpen, onClose }: GalleryProps) {
                       key={`img-${selectedItem.id}`}
                       src={selectedItem.image}
                       alt={selectedItem.title}
+                      decoding="async"
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.95 }}
@@ -196,6 +197,8 @@ export function Gallery({ isOpen, onClose }: GalleryProps) {
                         <img
                           src={item.image}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       )}
