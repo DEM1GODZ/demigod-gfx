@@ -29,7 +29,16 @@ export interface CommissionRequest {
   triage: CommissionTriage | null
   triaged_at: string | null
   notified_at: string | null
+  discord_message_id: string | null
+  discord_channel_id: string | null
+  handled_by: string | null
+  handled_at: string | null
+  nudged_at: string | null
+  acknowledged_at: string | null
 }
+
+export const COMMISSION_REQUEST_COLUMNS =
+  "id, created_at, name, contact, category, brief, deadline, reference_url, offered_price, currency, status, triage, triaged_at, notified_at, discord_message_id, discord_channel_id, handled_by, handled_at, nudged_at, acknowledged_at"
 
 export const CATEGORY_LABELS: Record<string, string> = {
   pfp: "PFP",
