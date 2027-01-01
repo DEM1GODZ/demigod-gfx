@@ -12,6 +12,7 @@ export const maxDuration = 60
 
 const MAX_PER_RUN = 5
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const DISCORD_ROLE_PATTERN = /^\d{17,20}$/
 
 const REQUEST_COLUMNS =
   "id, created_at, name, contact, category, brief, deadline, reference_url, offered_price, currency, status, triage, triaged_at, notified_at"
@@ -44,7 +45,7 @@ function truncate(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1)}…`
 }
 
-function buildDiscordPayload(request: CommissionRequest, triage: CommissionTriage | null) {
+function buildDiscordPayload(request: CommissionRequest, triage: CommissionTriage | null, roleId: string | null) {
   const piece = CATEGORY_LABELS[request.category] ?? request.category
   const fields: { name: string; value: string; inline?: boolean }[] = [
     { name: "Client", value: truncate(request.name, 1024) || "—", inline: true },
@@ -74,7 +75,9 @@ function buildDiscordPayload(request: CommissionRequest, triage: CommissionTriag
   }
 
   return {
-    allowed_mentions: { parse: [] },
+    // Only the configured alert role can ever be mentioned; client-supplied text cannot ping anyone.
+    content: roleId ? `<@&${roleId}> new commission request` : undefined,
+    allowed_mentions: { parse: [], roles: roleId ? [roleId] : [] },
     embeds: [
       {
         title: `New commission offer · ${formatOffer(request)} · ${piece}`,
@@ -92,12 +95,17 @@ function buildDiscordPayload(request: CommissionRequest, triage: CommissionTriag
   }
 }
 
-async function postToDiscord(webhookUrl: string, request: CommissionRequest, triage: CommissionTriage | null) {
+async function postToDiscord(
+  webhookUrl: string,
+  request: CommissionRequest,
+  triage: CommissionTriage | null,
+  roleId: string | null
+) {
   try {
     const response = await fetch(webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildDiscordPayload(request, triage)),
+      body: JSON.stringify(buildDiscordPayload(request, triage, roleId)),
     })
     if (!response.ok) {
       console.error("[v0] discord webhook rejected the commission alert:", response.status)
@@ -131,6 +139,9 @@ async function handle(request: Request) {
   if (!webhookUrl) {
     return NextResponse.json({ error: "DISCORD_WEBHOOK_URL is not configured" }, { status: 503 })
   }
+
+  const rawRoleId = process.env.DISCORD_ROLE_ID?.trim()
+  const roleId = rawRoleId && DISCORD_ROLE_PATTERN.test(rawRoleId) ? rawRoleId : null
 
   const supabase = createAdminClient()
   if (!supabase) {
@@ -183,7 +194,7 @@ async function handle(request: Request) {
       }
     }
 
-    const delivered = await postToDiscord(webhookUrl, row, triage)
+    const delivered = await postToDiscord(webhookUrl, row, triage, roleId)
     if (!delivered) {
       failed += 1
       await supabase.from("commission_requests").update({ notified_at: null }).eq("id", row.id)
